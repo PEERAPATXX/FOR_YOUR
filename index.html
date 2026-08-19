@@ -494,7 +494,7 @@
       letter-spacing: 0.5px;
     }
 
-    /* Scratch Card FIXED STYLING */
+    /* Scratch Card */
     .scratch-card-wrapper {
       background: var(--card-bg);
       border: 1px solid rgba(212, 175, 55, 0.3);
@@ -551,7 +551,7 @@
       z-index: 2;
     }
 
-    /* Runaway YES Button Section ULTRA HARDCORE */
+    /* Runaway YES Button Section */
     .interactive-question {
       background: var(--card-bg);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -588,7 +588,7 @@
       font-weight: 600;
       cursor: pointer;
       position: absolute;
-      transition: transform 0.08s ease-out; /* ความไวระดับสายฟ้า */
+      transition: transform 0.08s ease-out;
       box-shadow: 0 4px 15px rgba(128, 0, 32, 0.5);
       z-index: 10;
       will-change: transform;
@@ -798,7 +798,7 @@
     <div class="section-label">SECRET COUPON</div>
     <div class="scratch-card-wrapper">
       <div style="font-size: 14px; color: var(--accent-gold);"><i class="fa-solid fa-ticket"></i> คูปองพิเศษสำหรับเธอ</div>
-      <div style="font-size: 11px; color: #888; margin-top: 4px;">ใช้นิ้วหรือเมาส์ขูดเหรียญเพื่อเปิดรางวัล</div>
+      <div style="font-size: 11px; color: #888; margin-top: 4px;">อย่าลืมใช้นิ้วขูดเหรียญเพื่อเปิดดูรางวัลน้าา</div>
       
       <div class="scratch-card-area" id="scratch-card-area">
         <div class="scratch-secret">
@@ -831,7 +831,7 @@
       </div>
       
       <div class="letter-card" id="letter-card">
-        <div class="letter-title">ถึงคนเก่งของเค้า ❤️</div>
+        <div class="letter-title">ถึงคนเก่งของเค้า</div>
         <div class="typewriter-text" id="typewriter-target"></div>
       </div>
     </div>
@@ -924,7 +924,6 @@
         const museum = document.getElementById('museum-screen');
         museum.classList.add('active');
 
-        // เรียกใช้งานฟังก์ชั่นหลังโชว์หน้า Museum เรียบร้อย
         setTimeout(() => {
           initScratchCard();
           startTimer();
@@ -955,7 +954,7 @@
       setInterval(update, 1000);
     }
 
-    /* FIX SCRATCH CARD - CENTER TEXT */
+    /* SCRATCH CARD SYSTEM */
     function initScratchCard() {
       const canvas = document.getElementById('scratch-canvas');
       const area = document.getElementById('scratch-card-area');
@@ -970,8 +969,8 @@
       ctx.fillStyle = '#5a1827';
       ctx.font = 'bold 15px Prompt';
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle'; // บังคับแนวตั้งให้อยู่ตรงกลางเป๊ะ
-      ctx.fillText('✨ ขูดตรงนี้เพื่อเปิดคูปอง ✨', canvas.width / 2, canvas.height / 2);
+      ctx.textBaseline = 'middle';
+      ctx.fillText('', canvas.width / 2, canvas.height / 2);
 
       let isDrawing = false;
 
@@ -999,18 +998,32 @@
       canvas.addEventListener('touchmove', scratch);
     }
 
-    /* ULTIMATE RUNAWAY BUTTON SYSTEM */
+    /* RUNAWAY BUTTON (หนี 10 ครั้ง / ครั้งที่ 11 กดติด) */
     function initRunawayButton() {
       const btn = document.getElementById('runaway-yes-btn');
+      let clickAttempts = 0;
 
       function moveAway(e) {
-        if (e) e.preventDefault();
-        const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 260 : 180);
-        const areaY = (Math.random() - 0.5) * 100;
-        btn.style.transform = `translate(${areaX}px, ${areaY}px)`;
+        if (clickAttempts < 10) {
+          if (e) e.preventDefault();
+          clickAttempts++;
+
+          const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 260 : 180);
+          const areaY = (Math.random() - 0.5) * 100;
+          btn.style.transform = `translate(${areaX}px, ${areaY}px)`;
+          
+          if (clickAttempts === 3) btn.innerText = "แกล้งจับเหรอ~ 😜";
+          if (clickAttempts === 6) btn.innerText = "กดไม่ทันหรอกน้าาา 🤪";
+          if (clickAttempts === 9) btn.innerText = "อีกทีเดียวจะยอมให้กดละ! 💖";
+        } else {
+          btn.style.transform = `translate(0px, 0px)`;
+          btn.innerText = "ยอมให้กดแล้วก็ได้! ❤️";
+        }
       }
 
       function handleProximity(e) {
+        if (clickAttempts >= 10) return;
+
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         
@@ -1020,20 +1033,30 @@
 
         const distance = Math.hypot(clientX - btnCenterX, clientY - btnCenterY);
 
-        // ระยะเข้าใกล้ 150px จะหลบสายฟ้าแลบ
-        if (distance < 150) {
+        if (distance < 140) {
           moveAway(e);
         }
       }
 
-      // ดักจับการเข้าใกล้
       window.addEventListener('mousemove', handleProximity);
       window.addEventListener('touchmove', handleProximity, { passive: true });
 
-      // ดักจับเมื่อพยายามจิ้มตรงๆ บังคับวาร์ปหนีทันที กดไม่ลงแน่นอน
-      btn.addEventListener('pointerdown', moveAway);
-      btn.addEventListener('touchstart', moveAway, { passive: false });
-      btn.addEventListener('mouseenter', moveAway);
+      btn.addEventListener('pointerdown', (e) => {
+        if (clickAttempts < 10) {
+          moveAway(e);
+        }
+      });
+
+      btn.addEventListener('click', () => {
+        if (clickAttempts >= 10) {
+          confetti({
+            particleCount: 150,
+            spread: 100,
+            origin: { y: 0.6 }
+          });
+          alert('น่ารักที่สุดเลยยยย! ❤️✨');
+        }
+      });
     }
 
     let letterOpened = false;
