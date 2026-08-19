@@ -494,7 +494,7 @@
       letter-spacing: 0.5px;
     }
 
-    /* Scratch Card */
+    /* Scratch Card FIXED STYLING */
     .scratch-card-wrapper {
       background: var(--card-bg);
       border: 1px solid rgba(212, 175, 55, 0.3);
@@ -551,7 +551,7 @@
       z-index: 2;
     }
 
-    /* Runaway YES Button Section */
+    /* Runaway YES Button Section ULTRA HARDCORE */
     .interactive-question {
       background: var(--card-bg);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -588,9 +588,10 @@
       font-weight: 600;
       cursor: pointer;
       position: absolute;
-      transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: transform 0.08s ease-out; /* ความไวระดับสายฟ้า */
       box-shadow: 0 4px 15px rgba(128, 0, 32, 0.5);
       z-index: 10;
+      will-change: transform;
     }
 
     /* Envelope & Letter */
@@ -799,7 +800,7 @@
       <div style="font-size: 14px; color: var(--accent-gold);"><i class="fa-solid fa-ticket"></i> คูปองพิเศษสำหรับเธอ</div>
       <div style="font-size: 11px; color: #888; margin-top: 4px;">ใช้นิ้วหรือเมาส์ขูดเหรียญเพื่อเปิดรางวัล</div>
       
-      <div class="scratch-card-area">
+      <div class="scratch-card-area" id="scratch-card-area">
         <div class="scratch-secret">
           <h4>SPECIAL</h4>
           <p>คูปองพาไปกินมาหม่า 1 วันน</p>
@@ -816,7 +817,7 @@
         <strong>"ยังรักพี่อยู่มั้ย แล้วรักมากแค่ไหน"</strong>
       </div>
       <div class="btn-group" id="btn-group-area">
-        <button class="yes-btn" id="runaway-yes-btn" onclick="answerYes()">รักมากที่สุดเลย</button>
+        <button class="yes-btn" id="runaway-yes-btn">รักมากที่สุดเลย</button>
       </div>
     </div>
 
@@ -923,9 +924,12 @@
         const museum = document.getElementById('museum-screen');
         museum.classList.add('active');
 
-        initScratchCard();
-        startTimer();
-        initRunawayButton();
+        // เรียกใช้งานฟังก์ชั่นหลังโชว์หน้า Museum เรียบร้อย
+        setTimeout(() => {
+          initScratchCard();
+          startTimer();
+          initRunawayButton();
+        }, 100);
       } else {
         document.getElementById('error-msg').innerText = "รหัสผ่านไม่ถูกต้อง ลองอีกทีนะ!";
         setTimeout(clearPasscode, 800);
@@ -951,19 +955,23 @@
       setInterval(update, 1000);
     }
 
+    /* FIX SCRATCH CARD - CENTER TEXT */
     function initScratchCard() {
       const canvas = document.getElementById('scratch-canvas');
+      const area = document.getElementById('scratch-card-area');
       const ctx = canvas.getContext('2d');
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
+
+      canvas.width = area.clientWidth;
+      canvas.height = area.clientHeight;
 
       ctx.fillStyle = '#d4af37';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.fillStyle = '#5a1827';
-      ctx.font = 'bold 14px Prompt';
+      ctx.font = 'bold 15px Prompt';
       ctx.textAlign = 'center';
-      ctx.fillText('ขูดดด', canvas.width / 2, canvas.height / 2 + 5);
+      ctx.textBaseline = 'middle'; // บังคับแนวตั้งให้อยู่ตรงกลางเป๊ะ
+      ctx.fillText('✨ ขูดตรงนี้เพื่อเปิดคูปอง ✨', canvas.width / 2, canvas.height / 2);
 
       let isDrawing = false;
 
@@ -991,21 +999,18 @@
       canvas.addEventListener('touchmove', scratch);
     }
 
-    /* ================= ระบบปุ่มหนีขั้นสูง (กดรอบแรกเพื่อเริ่ม -> รอบต่อไปหนีไว) ================= */
-    let isRunawayActive = false;
-
+    /* ULTIMATE RUNAWAY BUTTON SYSTEM */
     function initRunawayButton() {
       const btn = document.getElementById('runaway-yes-btn');
 
-      function moveAway() {
-        const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 300 : 200);
-        const areaY = (Math.random() - 0.5) * 120;
+      function moveAway(e) {
+        if (e) e.preventDefault();
+        const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 260 : 180);
+        const areaY = (Math.random() - 0.5) * 100;
         btn.style.transform = `translate(${areaX}px, ${areaY}px)`;
       }
 
-      function handleInteraction(e) {
-        if (!isRunawayActive) return;
-
+      function handleProximity(e) {
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         
@@ -1015,28 +1020,20 @@
 
         const distance = Math.hypot(clientX - btnCenterX, clientY - btnCenterY);
 
-        if (distance < 130) {
-          moveAway();
+        // ระยะเข้าใกล้ 150px จะหลบสายฟ้าแลบ
+        if (distance < 150) {
+          moveAway(e);
         }
       }
 
-      window.addEventListener('mousemove', handleInteraction);
-      window.addEventListener('touchmove', handleInteraction, { passive: true });
-    }
+      // ดักจับการเข้าใกล้
+      window.addEventListener('mousemove', handleProximity);
+      window.addEventListener('touchmove', handleProximity, { passive: true });
 
-    function answerYes() {
-      const btn = document.getElementById('runaway-yes-btn');
-
-      if (!isRunawayActive) {
-        isRunawayActive = true;
-        const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 300 : 200);
-        const areaY = (Math.random() - 0.5) * 120;
-        btn.style.transform = `translate(${areaX}px, ${areaY}px)`;
-        return; 
-      }
-
-      confetti({ particleCount: 150, spread: 100, origin: { y: 0.7 } });
-      alert('รักเหมือนกันค้าบบ');
+      // ดักจับเมื่อพยายามจิ้มตรงๆ บังคับวาร์ปหนีทันที กดไม่ลงแน่นอน
+      btn.addEventListener('pointerdown', moveAway);
+      btn.addEventListener('touchstart', moveAway, { passive: false });
+      btn.addEventListener('mouseenter', moveAway);
     }
 
     let letterOpened = false;
