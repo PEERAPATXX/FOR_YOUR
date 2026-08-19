@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>FOR YOUR</title>
   
-  <!-- แทรกแท็กนี้ในแท็ก <head> -->
   <link rel="icon" type="image/png" href="logo.png">
 
   <!-- Google Fonts & CDN Libraries -->
@@ -32,7 +31,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      touch-action: manipulation; /* ป้องกัน Double-Tap Zoom ใน iPad */
+      touch-action: manipulation;
     }
 
     body {
@@ -513,7 +512,7 @@
       border-radius: 12px;
       overflow: hidden;
       box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
-      touch-action: none; /* ป้องกันการเลื่อนหน้าจอเวลาขูดบน iPad */
+      touch-action: none;
     }
 
     .scratch-secret {
@@ -926,7 +925,7 @@
 
         initScratchCard();
         startTimer();
-        initRunawayButton(); // เรียกใช้งานระบบปุ่มหนีขั้นสูง
+        initRunawayButton();
       } else {
         document.getElementById('error-msg').innerText = "รหัสผ่านไม่ถูกต้อง ลองอีกทีนะ!";
         setTimeout(clearPasscode, 800);
@@ -992,11 +991,21 @@
       canvas.addEventListener('touchmove', scratch);
     }
 
-    /* ================= ระบบปุ่มหนีไวพิเศษ (แก้ปัญหา iPad จิ้มติด) ================= */
+    /* ================= ระบบปุ่มหนีขั้นสูง (กดรอบแรกเพื่อเริ่ม -> รอบต่อไปหนีไว) ================= */
+    let isRunawayActive = false;
+
     function initRunawayButton() {
       const btn = document.getElementById('runaway-yes-btn');
-      
-      function moveButton(e) {
+
+      function moveAway() {
+        const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 300 : 200);
+        const areaY = (Math.random() - 0.5) * 120;
+        btn.style.transform = `translate(${areaX}px, ${areaY}px)`;
+      }
+
+      function handleInteraction(e) {
+        if (!isRunawayActive) return;
+
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         
@@ -1006,20 +1015,26 @@
 
         const distance = Math.hypot(clientX - btnCenterX, clientY - btnCenterY);
 
-        // ระยะตรวจจับ 120px ถ้านิ้วเข้าใกล้ปุ่มจะวาร์ปหนีทันที
-        if (distance < 120) {
-          const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 300 : 200);
-          const areaY = (Math.random() - 0.5) * 120;
-          btn.style.transform = `translate(${areaX}px, ${areaY}px)`;
+        if (distance < 130) {
+          moveAway();
         }
       }
 
-      window.addEventListener('mousemove', moveButton);
-      window.addEventListener('touchmove', moveButton, { passive: true });
-      window.addEventListener('touchstart', moveButton, { passive: true });
+      window.addEventListener('mousemove', handleInteraction);
+      window.addEventListener('touchmove', handleInteraction, { passive: true });
     }
 
     function answerYes() {
+      const btn = document.getElementById('runaway-yes-btn');
+
+      if (!isRunawayActive) {
+        isRunawayActive = true;
+        const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 300 : 200);
+        const areaY = (Math.random() - 0.5) * 120;
+        btn.style.transform = `translate(${areaX}px, ${areaY}px)`;
+        return; 
+      }
+
       confetti({ particleCount: 150, spread: 100, origin: { y: 0.7 } });
       alert('น่ารักที่สุดเลย! รักเธอเหมือนกันครับ ❤️🥰');
     }
