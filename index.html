@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOR YOUR</title>
+
+  <!-- Google Fonts & CDN Libraries -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Playfair+Display:ital,wght@0,600;1,400&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #0b0c10;
+      --card-bg: #16181d;
+      --accent-burgundy: #800020;
+      --accent-gold: #d4af37;
+      --text-main: #f0f0f0;
+      --text-sub: #a0a0a0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Prompt', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      transition: background-color 0.8s ease;
+      position: relative;
+    }
+
+    /* Starlight Particles Effect */
+    #stars-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.3;
+      transition: opacity 0.8s ease;
+    }
+
+    body.romantic-mode {
+      --bg-color: #12000a;
+      --card-bg: #220816;
+    }
+
+    body.romantic-mode #stars-canvas {
+      opacity: 0.9;
+    }
+
+    /* Floating Lighting Toggle */
+    .theme-toggle-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--accent-gold);
+      padding: 10px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      transition: all 0.3s;
+    }
+
+    .theme-toggle-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(212, 175, 55, 0.2);
+    }
+
+    /* Floating BGM Button */
+    .bgm-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      transition: all 0.3s;
+    }
+
+    .bgm-btn.playing {
+      color: var(--accent-gold);
+      animation: spin 4s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ================= 1. TICKET SCREEN ================= */
+    #ticket-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 100vh;
+      z-index: 10;
+      padding: 20px;
+    }
+
+    .ticket-container {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .ticket {
+      display: flex;
+      background: #e8e4d9;
+      color: #2b2b2b;
+      border-radius: 12px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(212, 175, 55, 0.2);
+      width: 400px;
+      height: 170px;
+      position: relative;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      overflow: hidden;
+    }
+
+    .ticket:hover {
+      transform: translateY(-5px) rotateX(5deg) rotateY(-5deg);
+      box-shadow: 0 20px 45px rgba(212, 175, 55, 0.3);
+    }
+
+    .ticket-left {
+      flex: 3;
+      border: 2px solid var(--accent-burgundy);
+      margin: 10px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      background: #ece8dd;
+    }
+
+    .ticket-subtitle {
+      font-size: 9px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
+    }
+
+    .ticket-title {
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--accent-burgundy);
+      margin: 4px 0;
+    }
+
+    .ticket-footer {
+      font-size: 9px;
+      color: #888;
+      letter-spacing: 1px;
+    }
+
+    .ticket-right {
+      flex: 1;
+      background-color: var(--accent-burgundy);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      writing-mode: vertical-rl;
+      font-family: 'Cinzel', serif;
+      letter-spacing: 4px;
+      font-size: 13px;
+      border-left: 2px dashed #e8e4d9;
+      padding: 10px;
+      position: relative;
+    }
+
+    .ticket-right::before, .ticket-right::after {
+      content: '';
+      position: absolute;
+      left: -8px;
+      width: 14px;
+      height: 14px;
+      background-color: var(--bg-color);
+      border-radius: 50%;
+    }
+
+    .ticket-right::before { top: -7px; }
+    .ticket-right::after { bottom: -7px; }
+
+    .tap-hint {
+      margin-top: 25px;
+      color: var(--accent-gold);
+      font-size: 13px;
+      letter-spacing: 1px;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+
+    /* ================= 2. PASSCODE MODAL ================= */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 200;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .keypad-container {
+      background: var(--card-bg);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 20px;
+      padding: 30px 24px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      position: relative;
+    }
+
+    .keypad-title {
+      font-size: 17px;
+      font-weight: 500;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .dots-container {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid #555;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+
+    .dot.filled {
+      background-color: var(--accent-gold);
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 12px var(--accent-gold);
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .key-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .key-btn:active {
+      background: var(--accent-burgundy);
+      transform: scale(0.92);
+    }
+
+    .error-msg {
+      color: #ff5555;
+      font-size: 12px;
+      margin-top: 15px;
+      height: 16px;
+    }
+
+    /* ================= 3. MUSEUM MAIN CONTENT ================= */
+    #museum-screen {
+      display: none;
+      opacity: 0;
+      transition: opacity 1s ease;
+      width: 100%;
+      max-width: 600px; /* ปรับขนาดคอนเทนเนอร์หลักให้กว้างขึ้น */
+      padding: 80px 20px 60px;
+      z-index: 10;
+    }
+
+    #museum-screen.active {
+      display: block;
+      opacity: 1;
+    }
+
+    .museum-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .arch-door {
+      border: 2px solid var(--accent-gold);
+      border-radius: 200px 200px 0 0;
+      padding: 45px 24px 30px;
+      margin-bottom: 25px;
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.05) 0%, rgba(0,0,0,0) 100%);
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.1);
+    }
+
+    .museum-title {
+      font-family: 'Cinzel', serif;
+      font-size: 26px;
+      letter-spacing: 4px;
+      color: var(--accent-gold);
+      margin-bottom: 12px;
+    }
+
+    .museum-desc {
+      font-weight: 300;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #ccc;
+    }
+
+    /* Live Counter Section */
+    .counter-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .counter-title {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+      letter-spacing: 1px;
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .time-box {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .time-val {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--accent-gold);
+      font-family: 'Cinzel', serif;
+    }
+
+    .time-unit {
+      font-size: 10px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    /* Section Title Header */
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      color: var(--accent-gold);
+      letter-spacing: 2px;
+      margin: 40px 0 20px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .section-label::before, .section-label::after {
+      content: '';
+      height: 1px;
+      width: 40px;
+      background: rgba(212, 175, 55, 0.4);
+    }
+
+    /* ================= MODERN LUXURY GALLERY ================= */
+    .polaroid-container {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .polaroid-card {
+      background: rgba(22, 24, 29, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(212, 175, 55, 0.05);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--accent-gold);
+      box-shadow: 0 18px 40px rgba(212, 175, 55, 0.25), inset 0 0 20px rgba(212, 175, 55, 0.1);
+    }
+
+    .polaroid-img {
+      width: 100%;
+      height: 380px;
+      object-fit: cover;
+      border-radius: 12px;
+      background-color: #1a1a1a;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+
+    .polaroid-caption {
+      font-family: 'Prompt', sans-serif;
+      font-weight: 300;
+      font-size: 14px;
+      text-align: center;
+      margin-top: 14px;
+      color: #e0e0e0;
+      letter-spacing: 0.5px;
+    }
+
+    /* Interactive Scratch Card */
+    .scratch-card-wrapper {
+      background: var(--card-bg);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .scratch-card-area {
+      position: relative;
+      width: 280px;
+      height: 130px;
+      margin: 15px auto 0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .scratch-secret {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #800020 0%, #4a0013 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+    }
+
+    .scratch-secret h4 {
+      font-size: 16px;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .scratch-secret p {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    #scratch-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    /* Runaway YES Button Section */
+    .interactive-question {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 30px 20px;
+      text-align: center;
+      position: relative;
+      min-height: 180px;
+    }
+
+    .question-title {
+      font-size: 16px;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      height: 60px;
+    }
+
+    .yes-btn {
+      background: var(--accent-burgundy);
+      color: #fff;
+      border: 1px solid var(--accent-gold);
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      position: absolute;
+      transition: transform 0.2s ease-out, box-shadow 0.2s ease;
+      box-shadow: 0 4px 15px rgba(128, 0, 32, 0.5);
+    }
+
+    .yes-btn:hover {
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    /* Envelope & Typewriter Letter */
+    .envelope-wrapper {
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .envelope {
+      width: 280px;
+      height: 180px;
+      background: #1f1b1c;
+      border: 1px solid var(--accent-gold);
+      border-radius: 8px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      transition: transform 0.3s;
+    }
+
+    .envelope:hover {
+      transform: scale(1.03);
+    }
+
+    .wax-seal {
+      width: 50px;
+      height: 50px;
+      background: var(--accent-burgundy);
+      border: 2px solid var(--accent-gold);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--accent-gold);
+      font-size: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    /* ปรับแต่งกรอบจดหมายให้จัดกลาง กว้างขึ้น ไม่อึดอัด */
+    .letter-card {
+      display: none;
+      background: #fdfbf7;
+      color: #222;
+      border-radius: 16px;
+      padding: 36px 28px;
+      margin: 20px auto 0;
+      text-align: center;
+      line-height: 2;
+      font-size: 15px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+      border: 1px solid #e0d8c3;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .letter-card.active {
+      display: block;
+      animation: fadeIn 1s forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .letter-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent-burgundy);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* แก้ปัญหาเว้นบรรทัดและการจัดกลาง */
+    .typewriter-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'Prompt', sans-serif;
+      text-align: center;
+    }
+
+    /* Footer Credits */
+    .museum-footer {
+      text-align: center;
+      margin-top: 60px;
+      color: #666;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Music Audio -->
+  <audio id="bgm-audio" loop src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3"></audio>
+
+  <!-- Canvas for Starlight / Heart Particles -->
+  <canvas id="stars-canvas"></canvas>
+
+  <!-- Floating Controls -->
+  <button class="bgm-btn" id="bgm-toggle" onclick="toggleMusic()" title="เปิด/ปิดเพลง">
+    <i class="fa-solid fa-music"></i>
+  </button>
+
+  <button class="theme-toggle-btn" onclick="toggleTheme()">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+    <span id="theme-btn-text">โหมดโรแมนติก</span>
+  </button>
+
+  <!-- ================= 1. TICKET SCREEN ================= -->
+  <div id="ticket-screen">
+    <div class="ticket-container" onclick="openPasscodeModal()">
+      <div class="ticket">
+        <div class="ticket-left">
+          <div class="ticket-subtitle">EXHIBITION OF OUR LOVE</div>
+          <div class="ticket-title">TICKET</div>
+          <div class="ticket-subtitle">ADMIT ONE • MY FAVORITE PERSON</div>
+          <div class="ticket-footer">1 MONTH ANNIVERSARY</div>
+        </div>
+        <div class="ticket-right">
+          #230726
+        </div>
+      </div>
+    </div>
+    <div class="tap-hint">แตะที่ตั๋วเพื่อเข้าชมพิพิธภัณฑ์ความรักของเรา ♡</div>
+  </div>
+
+  <!-- ================= 2. PASSCODE MODAL ================= -->
+  <div class="modal-overlay" id="passcode-modal">
+    <div class="keypad-container">
+      <div class="keypad-title">ใส่รหัสผ่าน 4 หลัก</div>
+      
+      <div class="dots-container">
+        <div class="dot" id="dot-0"></div>
+        <div class="dot" id="dot-1"></div>
+        <div class="dot" id="dot-2"></div>
+        <div class="dot" id="dot-3"></div>
+      </div>
+
+      <div class="keypad-grid">
+        <button class="key-btn" onclick="pressKey('1')">1</button>
+        <button class="key-btn" onclick="pressKey('2')">2</button>
+        <button class="key-btn" onclick="pressKey('3')">3</button>
+        <button class="key-btn" onclick="pressKey('4')">4</button>
+        <button class="key-btn" onclick="pressKey('5')">5</button>
+        <button class="key-btn" onclick="pressKey('6')">6</button>
+        <button class="key-btn" onclick="pressKey('7')">7</button>
+        <button class="key-btn" onclick="pressKey('8')">8</button>
+        <button class="key-btn" onclick="pressKey('9')">9</button>
+        <button class="key-btn" style="color: var(--accent-gold);" onclick="clearPasscode()">C</button>
+        <button class="key-btn" onclick="pressKey('0')">0</button>
+        <button class="key-btn" style="color: #ff5555;" onclick="deleteKey()">✕</button>
+      </div>
+
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- ================= 3. MUSEUM MAIN CONTENT ================= -->
+  <div id="museum-screen">
+    
+    <!-- Header Arch Door -->
+    <div class="museum-header">
+      <div class="arch-door">
+        <div class="museum-title">MUSEUM OF US</div>
+        <p class="museum-desc">
+          ยินดีต้อนรับสู่พิพิธภัณฑ์แห่งความทรงจำของสองเรานะค้าบ เบบี้<br>
+          รวบรวมเรื่องราวเล็กๆ แต่มีความหมายมากนะสำหรับ 1 เดือนที่ผ่านมา ♡
+        </p>
+      </div>
+    </div>
+
+    <!-- Live Timer Counter -->
+    <div class="counter-card">
+      <div class="counter-title"><i class="fa-regular fa-clock"></i> ระยะเวลาที่เราอยู่ด้วย</div>
+      <div class="timer-grid">
+        <div class="time-box">
+          <div class="time-val" id="count-days">00</div>
+          <div class="time-unit">วัน</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="count-hours">00</div>
+          <div class="time-unit">ชั่วโมง</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="count-mins">00</div>
+          <div class="time-unit">นาที</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="count-secs">00</div>
+          <div class="time-unit">วินาที</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Photo Gallery -->
+    <div class="section-label">MEMORIES GALLERY</div>
+    <div class="polaroid-container">
+      
+      <div class="polaroid-card">
+        <img class="polaroid-img" src="memory1.jpg" alt="Memory 1">
+        <div class="polaroid-caption">"ไปถ่าย PhotoBooth ด้วยกันฟินๆ"</div>
+      </div>
+
+      <div class="polaroid-card">
+        <img class="polaroid-img" src="memory2.jpg" alt="Memory 2">
+        <div class="polaroid-caption">"ดูหนังสไปร์เดอร์แมวด้วยกัน"</div>
+      </div>
+
+      <div class="polaroid-card">
+        <img class="polaroid-img" src="memory3.jpg" alt="Memory 3">
+        <div class="polaroid-caption">"เล่นเกมส์ด้วยกันสะด้วยยยย"</div>
+      </div>
+
+    </div>
+
+    <!-- Section 2: Interactive Scratch Card -->
+    <div class="section-label">SECRET COUPON</div>
+    <div class="scratch-card-wrapper">
+      <div style="font-size: 14px; color: var(--accent-gold);"><i class="fa-solid fa-ticket"></i> คูปองพิเศษสำหรับเธอ</div>
+      <div style="font-size: 11px; color: #888; margin-top: 4px;">ใช้นิ้วหรือเมาส์ขูดเหรียญเพื่อเปิดรางวัล</div>
+      
+      <div class="scratch-card-area">
+        <div class="scratch-secret">
+          <h4>SPECIAL</h4>
+          <p>คูปองพาแฟนไปกินของที่อยากกิน<br>+ บุฟเฟต์ฟรีไม่อั้น 1 มื้อ ❤️</p>
+        </div>
+        <canvas id="scratch-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Section 3: Runaway YES Button Challenge -->
+    <div class="section-label">ONE QUESTION</div>
+    <div class="interactive-question">
+      <div class="question-title">
+        1 เดือนที่ผ่านมา...<br>
+        <strong>"ยังรักพี่อยู่มั้ย แล้วรักมากแค่ไหน"</strong>
+      </div>
+      <div class="btn-group" id="btn-group-area">
+        <button class="yes-btn" id="runaway-yes-btn" onmouseover="flyAway()" onclick="answerYes()">รักมากที่สุดเลย</button>
+      </div>
+    </div>
+
+    <!-- Section 4: Envelope & Love Letter -->
+    <div class="section-label">SPECIAL LETTER</div>
+    <div class="envelope-wrapper">
+      <div class="envelope" id="envelope-btn" onclick="openLetter()">
+        <div class="wax-seal">
+          <i class="fa-solid fa-heart"></i>
+        </div>
+      </div>
+      
+      <div class="letter-card" id="letter-card">
+        <div class="letter-title">ถึงคนเก่งของเค้า ❤️</div>
+        <div class="typewriter-text" id="typewriter-target"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    /* ================= SETUP CONFIGURATION ================= */
+    const CORRECT_PIN = "2307"; // รหัสผ่าน 4 หลัก
+    
+    // ตั้งค่าวันคบกัน: ปี ค.ศ. 2026, เดือน index 6 (คือ กรกฎาคม), วันที่ 23
+    const START_DATE = new Date(2026, 6, 23, 0, 0, 0); 
+
+    const LETTER_TEXT = `สุขสันต์วันครบรอบ 1 เดือนนะค้าบบ นะนุ่น
+
+ขอบคุณที่ผ่านเข้ามาเป็นความสดใสและเรื่องราวดีๆ น้าาา ตลอด 1 เดือนที่ผ่านมามีความสุขมากๆ พากันนั่งขำกันทั้งวานนน 546555995555
+
+อาจจะเป็นเวลา 1 เดือนที่ไม่ได้ยาวนานมาก แต่มันเป็นเริ่มต้นที่งดงามมากๆ พี่จะคอยอยู่ข้างๆ เป็นกำลังใจ และค่อยดูแลเอาใจใส่เหมือนเดิมในทุกๆ วันน้าา`;
+
+    /* ================= Audio & Theme Switcher ================= */
+    let isPlayingAudio = false;
+    const bgmAudio = document.getElementById('bgm-audio');
+    const bgmBtn = document.getElementById('bgm-toggle');
+
+    function toggleMusic() {
+      if (isPlayingAudio) {
+        bgmAudio.pause();
+        bgmBtn.classList.remove('playing');
+      } else {
+        bgmAudio.play().catch(() => {});
+        bgmBtn.classList.add('playing');
+      }
+      isPlayingAudio = !isPlayingAudio;
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('romantic-mode');
+      const textSpan = document.getElementById('theme-btn-text');
+      if (document.body.classList.contains('romantic-mode')) {
+        textSpan.innerText = "โหมดพิพิธภัณฑ์";
+      } else {
+        textSpan.innerText = "โหมดโรแมนติก";
+      }
+    }
+
+    /* ================= Passcode Logic ================= */
+    let currentInput = "";
+
+    function openPasscodeModal() {
+      document.getElementById('passcode-modal').classList.add('active');
+    }
+
+    function pressKey(num) {
+      if (currentInput.length < 4) {
+        currentInput += num;
+        updateDots();
+        if (currentInput.length === 4) {
+          setTimeout(checkPasscode, 200);
+        }
+      }
+    }
+
+    function deleteKey() {
+      currentInput = currentInput.slice(0, -1);
+      updateDots();
+      document.getElementById('error-msg').innerText = "";
+    }
+
+    function clearPasscode() {
+      currentInput = "";
+      updateDots();
+      document.getElementById('error-msg').innerText = "";
+    }
+
+    function updateDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        if (i < currentInput.length) {
+          dot.classList.add('filled');
+        } else {
+          dot.classList.remove('filled');
+        }
+      }
+    }
+
+    function checkPasscode() {
+      if (currentInput === CORRECT_PIN) {
+        // Confetti Fireworks
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 }
+        });
+
+        // Try playing music automatically
+        bgmAudio.play().then(() => {
+          isPlayingAudio = true;
+          bgmBtn.classList.add('playing');
+        }).catch(() => {});
+
+        // Hide screens & unlock
+        document.getElementById('passcode-modal').classList.remove('active');
+        document.getElementById('ticket-screen').style.display = 'none';
+
+        const museum = document.getElementById('museum-screen');
+        museum.classList.add('active');
+
+        // Init Canvas & Timer
+        initScratchCard();
+        startTimer();
+
+      } else {
+        document.getElementById('error-msg').innerText = "รหัสผ่านไม่ถูกต้อง ลองอีกทีนะ!";
+        setTimeout(clearPasscode, 800);
+      }
+    }
+
+    /* ================= Live Love Counter ================= */
+    function startTimer() {
+      function update() {
+        const now = new Date();
+        const diff = Math.abs(now - START_DATE);
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / 1000 / 60) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('count-days').innerText = String(days).padStart(2, '0');
+        document.getElementById('count-hours').innerText = String(hours).padStart(2, '0');
+        document.getElementById('count-mins').innerText = String(mins).padStart(2, '0');
+        document.getElementById('count-secs').innerText = String(secs).padStart(2, '0');
+      }
+      update();
+      setInterval(update, 1000);
+    }
+
+    /* ================= Interactive Scratch Card ================= */
+    function initScratchCard() {
+      const canvas = document.getElementById('scratch-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+
+      // Fill Gold Scratch Layer
+      ctx.fillStyle = '#d4af37';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Add text on scratch layer
+      ctx.fillStyle = '#5a1827';
+      ctx.font = 'bold 14px Prompt';
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ ขูดตรงนี้เพื่อเปิดคูปอง ✨', canvas.width / 2, canvas.height / 2 + 5);
+
+      let isDrawing = false;
+
+      function scratch(e) {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX || e.touches[0].clientX) - rect.left;
+        const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.addEventListener('mousedown', () => isDrawing = true);
+      canvas.addEventListener('mouseup', () => isDrawing = false);
+      canvas.addEventListener('mousemove', scratch);
+
+      canvas.addEventListener('touchstart', () => isDrawing = true);
+      canvas.addEventListener('touchend', () => isDrawing = false);
+      canvas.addEventListener('touchmove', scratch);
+    }
+
+    /* ================= Runaway YES Button ================= */
+    function flyAway() {
+      const btn = document.getElementById('runaway-yes-btn');
+
+      // สุ่มตำแหน่งหลบหลีกในระยะที่ไม่ไกลจนเกินไป
+      const randomX = (Math.random() - 0.5) * 220;
+      const randomY = (Math.random() - 0.5) * 80;
+
+      btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+    }
+
+    function answerYes() {
+      confetti({
+        particleCount: 150,
+        spread: 100,
+        origin: { y: 0.7 }
+      });
+      alert('น่ารักที่สุดเลย! รักเธอเหมือนกันครับ ❤️🥰');
+    }
+
+    /* ================= Typewriter Letter ================= */
+    let letterOpened = false;
+    function openLetter() {
+      if (letterOpened) return;
+      letterOpened = true;
+
+      document.getElementById('envelope-btn').style.transform = 'scale(0.9) rotate(-5deg)';
+      document.getElementById('envelope-btn').style.opacity = '0.5';
+
+      const card = document.getElementById('letter-card');
+      card.classList.add('active');
+
+      const target = document.getElementById('typewriter-target');
+      let index = 0;
+
+      function type() {
+        if (index < LETTER_TEXT.length) {
+          // ใช้ textContent เพื่อรักษาการขึ้นบรรทัดใหม่
+          target.textContent += LETTER_TEXT.charAt(index);
+          index++;
+          setTimeout(type, 35);
+        }
+      }
+      type();
+    }
+
+    /* ================= Background Stars Canvas ================= */
+    const starsCanvas = document.getElementById('stars-canvas');
+    const sCtx = starsCanvas.getContext('2d');
+    let stars = [];
+
+    function resizeStarsCanvas() {
+      starsCanvas.width = window.innerWidth;
+      starsCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeStarsCanvas);
+    resizeStarsCanvas();
+
+    for (let i = 0; i < 60; i++) {
+      stars.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        size: Math.random() * 2 + 1,
+        speed: Math.random() * 0.5 + 0.2
+      });
+    }
+
+    function animateStars() {
+      sCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      sCtx.fillStyle = '#d4af37';
+
+      stars.forEach(star => {
+        sCtx.beginPath();
+        sCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        sCtx.fill();
+
+        star.y -= star.speed;
+        if (star.y < 0) {
+          star.y = window.innerHeight;
+          star.x = Math.random() * window.innerWidth;
+        }
+      });
+      requestAnimationFrame(animateStars);
+    }
+    animateStars();
+  </script>
+</body>
+</html>
