@@ -48,6 +48,7 @@
       position: relative;
     }
 
+    /* Starlight Particles Effect */
     #stars-canvas {
       position: fixed;
       top: 0;
@@ -69,6 +70,7 @@
       opacity: 0.9;
     }
 
+    /* Floating Lighting Toggle */
     .theme-toggle-btn {
       position: fixed;
       top: 20px;
@@ -94,6 +96,7 @@
       background: rgba(212, 175, 55, 0.2);
     }
 
+    /* Floating BGM Button */
     .bgm-btn {
       position: fixed;
       top: 20px;
@@ -124,6 +127,7 @@
       100% { transform: rotate(360deg); }
     }
 
+    /* ================= 1. TICKET SCREEN ================= */
     #ticket-screen {
       display: flex;
       flex-direction: column;
@@ -237,6 +241,7 @@
       50% { opacity: 1; transform: scale(1.02); }
     }
 
+    /* ================= 2. PASSCODE MODAL ================= */
     .modal-overlay {
       position: fixed;
       top: 0;
@@ -332,6 +337,7 @@
       height: 16px;
     }
 
+    /* ================= 3. MUSEUM MAIN CONTENT ================= */
     #museum-screen {
       display: none;
       opacity: 0;
@@ -376,6 +382,7 @@
       color: #ccc;
     }
 
+    /* Live Counter Section */
     .counter-card {
       background: var(--card-bg);
       border: 1px solid rgba(212, 175, 55, 0.2);
@@ -418,6 +425,7 @@
       margin-top: 2px;
     }
 
+    /* Section Title Header */
     .section-label {
       font-family: 'Cinzel', serif;
       font-size: 18px;
@@ -438,6 +446,7 @@
       background: rgba(212, 175, 55, 0.4);
     }
 
+    /* Gallery */
     .polaroid-container {
       display: flex;
       flex-direction: column;
@@ -453,14 +462,17 @@
       padding: 16px;
       width: 100%;
       max-width: 360px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(212, 175, 55, 0.05);
       transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       cursor: pointer;
+      position: relative;
+      overflow: hidden;
     }
 
     .polaroid-card:hover {
       transform: translateY(-6px) scale(1.02);
       border-color: var(--accent-gold);
+      box-shadow: 0 18px 40px rgba(212, 175, 55, 0.25), inset 0 0 20px rgba(212, 175, 55, 0.1);
     }
 
     .polaroid-img {
@@ -469,6 +481,7 @@
       object-fit: cover;
       border-radius: 12px;
       background-color: #1a1a1a;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
     }
 
     .polaroid-caption {
@@ -478,24 +491,27 @@
       text-align: center;
       margin-top: 14px;
       color: #e0e0e0;
+      letter-spacing: 0.5px;
     }
 
-    /* FIX SCRATCH CARD STYLES */
+    /* Scratch Card */
     .scratch-card-wrapper {
       background: var(--card-bg);
       border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: 16px;
       padding: 24px 20px;
       text-align: center;
+      position: relative;
     }
 
     .scratch-card-area {
       position: relative;
       width: 280px;
-      height: 140px;
+      height: 130px;
       margin: 15px auto 0;
       border-radius: 12px;
       overflow: hidden;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
       touch-action: none;
     }
 
@@ -535,7 +551,7 @@
       z-index: 2;
     }
 
-    /* ULTIMATE RUNAWAY BUTTON */
+    /* Runaway YES Button Section */
     .interactive-question {
       background: var(--card-bg);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -544,6 +560,7 @@
       text-align: center;
       position: relative;
       min-height: 220px;
+      overflow: hidden;
     }
 
     .question-title {
@@ -571,12 +588,12 @@
       font-weight: 600;
       cursor: pointer;
       position: absolute;
-      transition: transform 0.05s linear; /* ขยับไวระดับสปีดแสง */
+      transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
       box-shadow: 0 4px 15px rgba(128, 0, 32, 0.5);
       z-index: 10;
-      will-change: transform;
     }
 
+    /* Envelope & Letter */
     .envelope-wrapper {
       margin-top: 30px;
       display: flex;
@@ -600,6 +617,10 @@
       transition: transform 0.3s;
     }
 
+    .envelope:hover {
+      transform: scale(1.03);
+    }
+
     .wax-seal {
       width: 50px;
       height: 50px;
@@ -611,6 +632,7 @@
       align-items: center;
       color: var(--accent-gold);
       font-size: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
     }
 
     .letter-card {
@@ -645,12 +667,14 @@
       font-weight: 700;
       color: var(--accent-burgundy);
       margin-bottom: 20px;
+      text-align: center;
     }
 
     .typewriter-text {
       white-space: pre-wrap;
       word-break: break-word;
       font-family: 'Prompt', sans-serif;
+      text-align: center;
     }
   </style>
 </head>
@@ -659,7 +683,7 @@
   <audio id="bgm-audio" loop src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3"></audio>
   <canvas id="stars-canvas"></canvas>
 
-  <button class="bgm-btn" id="bgm-toggle" onclick="toggleMusic()">
+  <button class="bgm-btn" id="bgm-toggle" onclick="toggleMusic()" title="เปิด/ปิดเพลง">
     <i class="fa-solid fa-music"></i>
   </button>
 
@@ -668,6 +692,7 @@
     <span id="theme-btn-text">โหมดโรแมนติก</span>
   </button>
 
+  <!-- Ticket Screen -->
   <div id="ticket-screen">
     <div class="ticket-container" onclick="openPasscodeModal()">
       <div class="ticket">
@@ -677,21 +702,26 @@
           <div class="ticket-subtitle">ADMIT ONE • MY FAVORITE PERSON</div>
           <div class="ticket-footer">1 MONTH ANNIVERSARY</div>
         </div>
-        <div class="ticket-right">#230726</div>
+        <div class="ticket-right">
+          #230726
+        </div>
       </div>
     </div>
     <div class="tap-hint">แตะที่ตั๋วเพื่อเข้าชมพิพิธภัณฑ์ความรักของเรา ♡</div>
   </div>
 
+  <!-- Passcode Modal -->
   <div class="modal-overlay" id="passcode-modal">
     <div class="keypad-container">
       <div class="keypad-title">ใส่รหัสผ่าน 4 หลัก</div>
+      
       <div class="dots-container">
         <div class="dot" id="dot-0"></div>
         <div class="dot" id="dot-1"></div>
         <div class="dot" id="dot-2"></div>
         <div class="dot" id="dot-3"></div>
       </div>
+
       <div class="keypad-grid">
         <button class="key-btn" onclick="pressKey('1')">1</button>
         <button class="key-btn" onclick="pressKey('2')">2</button>
@@ -706,10 +736,12 @@
         <button class="key-btn" onclick="pressKey('0')">0</button>
         <button class="key-btn" style="color: #ff5555;" onclick="deleteKey()">✕</button>
       </div>
+
       <div class="error-msg" id="error-msg"></div>
     </div>
   </div>
 
+  <!-- Main Museum -->
   <div id="museum-screen">
     <div class="museum-header">
       <div class="arch-door">
@@ -721,16 +753,30 @@
       </div>
     </div>
 
+    <!-- Live Counter -->
     <div class="counter-card">
       <div class="counter-title"><i class="fa-regular fa-clock"></i> ระยะเวลาที่เราอยู่ด้วย</div>
       <div class="timer-grid">
-        <div class="time-box"><div class="time-val" id="count-days">00</div><div class="time-unit">วัน</div></div>
-        <div class="time-box"><div class="time-val" id="count-hours">00</div><div class="time-unit">ชั่วโมง</div></div>
-        <div class="time-box"><div class="time-val" id="count-mins">00</div><div class="time-unit">นาที</div></div>
-        <div class="time-box"><div class="time-val" id="count-secs">00</div><div class="time-unit">วินาที</div></div>
+        <div class="time-box">
+          <div class="time-val" id="count-days">00</div>
+          <div class="time-unit">วัน</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="count-hours">00</div>
+          <div class="time-unit">ชั่วโมง</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="count-mins">00</div>
+          <div class="time-unit">นาที</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="count-secs">00</div>
+          <div class="time-unit">วินาที</div>
+        </div>
       </div>
     </div>
 
+    <!-- Photo Gallery -->
     <div class="section-label">MEMORIES GALLERY</div>
     <div class="polaroid-container">
       <div class="polaroid-card">
@@ -747,6 +793,7 @@
       </div>
     </div>
 
+    <!-- Scratch Coupon -->
     <div class="section-label">SECRET COUPON</div>
     <div class="scratch-card-wrapper">
       <div style="font-size: 14px; color: var(--accent-gold);"><i class="fa-solid fa-ticket"></i> คูปองพิเศษสำหรับเธอ</div>
@@ -755,28 +802,33 @@
       <div class="scratch-card-area">
         <div class="scratch-secret">
           <h4>SPECIAL</h4>
-          <p>ไม่มีไรจะให้นอกจะคำว่ารัก</p>
+          <p>คูปองพาไปกินมาหม่า 1 วันน</p>
         </div>
         <canvas id="scratch-canvas"></canvas>
       </div>
     </div>
 
+    <!-- Runaway Button -->
     <div class="section-label">ONE QUESTION</div>
     <div class="interactive-question">
       <div class="question-title">
         1 เดือนที่ผ่านมา...<br>
         <strong>"ยังรักพี่อยู่มั้ย แล้วรักมากแค่ไหน"</strong>
       </div>
-      <div class="btn-group">
+      <div class="btn-group" id="btn-group-area">
         <button class="yes-btn" id="runaway-yes-btn" onclick="answerYes()">รักมากที่สุดเลย</button>
       </div>
     </div>
 
+    <!-- Love Letter -->
     <div class="section-label">SPECIAL LETTER</div>
     <div class="envelope-wrapper">
       <div class="envelope" id="envelope-btn" onclick="openLetter()">
-        <div class="wax-seal"><i class="fa-solid fa-heart"></i></div>
+        <div class="wax-seal">
+          <i class="fa-solid fa-heart"></i>
+        </div>
       </div>
+      
       <div class="letter-card" id="letter-card">
         <div class="letter-title">ถึงคนเก่งของเค้า ❤️</div>
         <div class="typewriter-text" id="typewriter-target"></div>
@@ -812,17 +864,26 @@
     function toggleTheme() {
       document.body.classList.toggle('romantic-mode');
       const textSpan = document.getElementById('theme-btn-text');
-      textSpan.innerText = document.body.classList.contains('romantic-mode') ? "โหมดพิพิธภัณฑ์" : "โหมดโรแมนติก";
+      if (document.body.classList.contains('romantic-mode')) {
+        textSpan.innerText = "โหมดพิพิธภัณฑ์";
+      } else {
+        textSpan.innerText = "โหมดโรแมนติก";
+      }
     }
 
     let currentInput = "";
-    function openPasscodeModal() { document.getElementById('passcode-modal').classList.add('active'); }
+
+    function openPasscodeModal() {
+      document.getElementById('passcode-modal').classList.add('active');
+    }
 
     function pressKey(num) {
       if (currentInput.length < 4) {
         currentInput += num;
         updateDots();
-        if (currentInput.length === 4) setTimeout(checkPasscode, 200);
+        if (currentInput.length === 4) {
+          setTimeout(checkPasscode, 200);
+        }
       }
     }
 
@@ -840,18 +901,27 @@
 
     function updateDots() {
       for (let i = 0; i < 4; i++) {
-        document.getElementById(`dot-${i}`).classList.toggle('filled', i < currentInput.length);
+        const dot = document.getElementById(`dot-${i}`);
+        if (i < currentInput.length) {
+          dot.classList.add('filled');
+        } else {
+          dot.classList.remove('filled');
+        }
       }
     }
 
     function checkPasscode() {
       if (currentInput === CORRECT_PIN) {
         confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-        bgmAudio.play().then(() => { isPlayingAudio = true; bgmBtn.classList.add('playing'); }).catch(() => {});
+        bgmAudio.play().then(() => {
+          isPlayingAudio = true;
+          bgmBtn.classList.add('playing');
+        }).catch(() => {});
 
         document.getElementById('passcode-modal').classList.remove('active');
         document.getElementById('ticket-screen').style.display = 'none';
-        document.getElementById('museum-screen').classList.add('active');
+        const museum = document.getElementById('museum-screen');
+        museum.classList.add('active');
 
         initScratchCard();
         startTimer();
@@ -864,44 +934,47 @@
 
     function startTimer() {
       function update() {
-        const diff = Math.abs(new Date() - START_DATE);
-        document.getElementById('count-days').innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
-        document.getElementById('count-hours').innerText = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
-        document.getElementById('count-mins').innerText = String(Math.floor((diff / 1000 / 60) % 60)).padStart(2, '0');
-        document.getElementById('count-secs').innerText = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+        const now = new Date();
+        const diff = Math.abs(now - START_DATE);
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / 1000 / 60) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('count-days').innerText = String(days).padStart(2, '0');
+        document.getElementById('count-hours').innerText = String(hours).padStart(2, '0');
+        document.getElementById('count-mins').innerText = String(mins).padStart(2, '0');
+        document.getElementById('count-secs').innerText = String(secs).padStart(2, '0');
       }
       update();
       setInterval(update, 1000);
     }
 
-    /* FIX SCRATCH CARD CANVAS DISPLAY ISSUE */
     function initScratchCard() {
       const canvas = document.getElementById('scratch-canvas');
       const ctx = canvas.getContext('2d');
-      const rect = canvas.parentElement.getBoundingClientRect();
-      
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
 
       ctx.fillStyle = '#d4af37';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.fillStyle = '#5a1827';
-      ctx.font = 'bold 15px Prompt';
+      ctx.font = 'bold 14px Prompt';
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('ขูดตรงนี้เพื่อเปิดคูปอง', canvas.width / 2, canvas.height / 2);
+      ctx.fillText('ขูดดด', canvas.width / 2, canvas.height / 2 + 5);
 
       let isDrawing = false;
 
       function scratch(e) {
         if (!isDrawing) return;
         e.preventDefault();
-        const cRect = canvas.getBoundingClientRect();
+        const rect = canvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const x = clientX - cRect.left;
-        const y = clientY - cRect.top;
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
 
         ctx.globalCompositeOperation = 'destination-out';
         ctx.beginPath();
@@ -912,43 +985,56 @@
       canvas.addEventListener('mousedown', () => isDrawing = true);
       canvas.addEventListener('mouseup', () => isDrawing = false);
       canvas.addEventListener('mousemove', scratch);
+
       canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); });
       canvas.addEventListener('touchend', () => isDrawing = false);
       canvas.addEventListener('touchmove', scratch);
     }
 
-    /* HARDCORE RUNAWAY BUTTON SYSTEM */
+    /* ================= ระบบปุ่มหนีขั้นสูง (กดรอบแรกเพื่อเริ่ม -> รอบต่อไปหนีไว) ================= */
+    let isRunawayActive = false;
+
     function initRunawayButton() {
       const btn = document.getElementById('runaway-yes-btn');
 
-      function dodge(x, y) {
-        const bRect = btn.getBoundingClientRect();
-        const btnCenterX = bRect.left + bRect.width / 2;
-        const btnCenterY = bRect.top + bRect.height / 2;
+      function moveAway() {
+        const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 300 : 200);
+        const areaY = (Math.random() - 0.5) * 120;
+        btn.style.transform = `translate(${areaX}px, ${areaY}px)`;
+      }
 
-        const distance = Math.hypot(x - btnCenterX, y - btnCenterY);
+      function handleInteraction(e) {
+        if (!isRunawayActive) return;
 
-        // ระยะ 180px นิ้ว/เมาส์มาใกล้ ก็วาร์ปหนีทันที
-        if (distance < 180) {
-          const maxW = (window.innerWidth / 2) - 60;
-          const maxH = 150;
-          const randomX = (Math.random() - 0.5) * maxW * 1.5;
-          const randomY = (Math.random() - 0.5) * maxH * 1.5;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        
+        const rect = btn.getBoundingClientRect();
+        const btnCenterX = rect.left + rect.width / 2;
+        const btnCenterY = rect.top + rect.height / 2;
 
-          btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        const distance = Math.hypot(clientX - btnCenterX, clientY - btnCenterY);
+
+        if (distance < 130) {
+          moveAway();
         }
       }
 
-      // ดักจับทั้ง พอยเตอร์ เมาส์ และระบบสัมผัส จังหวะสแกนก่อนแตะ
-      window.addEventListener('pointermove', (e) => dodge(e.clientX, e.clientY));
-      window.addEventListener('touchmove', (e) => {
-        if (e.touches.length > 0) {
-          dodge(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: true });
+      window.addEventListener('mousemove', handleInteraction);
+      window.addEventListener('touchmove', handleInteraction, { passive: true });
     }
 
     function answerYes() {
+      const btn = document.getElementById('runaway-yes-btn');
+
+      if (!isRunawayActive) {
+        isRunawayActive = true;
+        const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 300 : 200);
+        const areaY = (Math.random() - 0.5) * 120;
+        btn.style.transform = `translate(${areaX}px, ${areaY}px)`;
+        return; 
+      }
+
       confetti({ particleCount: 150, spread: 100, origin: { y: 0.7 } });
       alert('รักเหมือนกันค้าบบ');
     }
@@ -977,6 +1063,7 @@
       type();
     }
 
+    /* Stars Animation */
     const starsCanvas = document.getElementById('stars-canvas');
     const sCtx = starsCanvas.getContext('2d');
     let stars = [];
@@ -1000,10 +1087,12 @@
     function animateStars() {
       sCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
       sCtx.fillStyle = '#d4af37';
+
       stars.forEach(star => {
         sCtx.beginPath();
         sCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
         sCtx.fill();
+
         star.y -= star.speed;
         if (star.y < 0) {
           star.y = window.innerHeight;
