@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>FOR YOUR</title>
 
   <!-- Google Fonts & CDN Libraries -->
@@ -27,6 +27,9 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation; /* ป้องกัน Double-Tap Zoom ใน iPad */
     }
 
     body {
@@ -338,7 +341,7 @@
       opacity: 0;
       transition: opacity 1s ease;
       width: 100%;
-      max-width: 600px; /* ปรับขนาดคอนเทนเนอร์หลักให้กว้างขึ้น */
+      max-width: 600px;
       padding: 80px 20px 60px;
       z-index: 10;
     }
@@ -441,7 +444,7 @@
       background: rgba(212, 175, 55, 0.4);
     }
 
-    /* ================= MODERN LUXURY GALLERY ================= */
+    /* Gallery */
     .polaroid-container {
       display: flex;
       flex-direction: column;
@@ -489,7 +492,7 @@
       letter-spacing: 0.5px;
     }
 
-    /* Interactive Scratch Card */
+    /* Scratch Card */
     .scratch-card-wrapper {
       background: var(--card-bg);
       border: 1px solid rgba(212, 175, 55, 0.3);
@@ -507,6 +510,7 @@
       border-radius: 12px;
       overflow: hidden;
       box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+      touch-action: none; /* ป้องกันการเลื่อนหน้าจอเวลาขูดบน iPad */
     }
 
     .scratch-secret {
@@ -553,7 +557,8 @@
       padding: 30px 20px;
       text-align: center;
       position: relative;
-      min-height: 180px;
+      min-height: 220px;
+      overflow: hidden;
     }
 
     .question-title {
@@ -567,7 +572,8 @@
       justify-content: center;
       align-items: center;
       position: relative;
-      height: 60px;
+      height: 100px;
+      width: 100%;
     }
 
     .yes-btn {
@@ -580,15 +586,12 @@
       font-weight: 600;
       cursor: pointer;
       position: absolute;
-      transition: transform 0.2s ease-out, box-shadow 0.2s ease;
+      transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
       box-shadow: 0 4px 15px rgba(128, 0, 32, 0.5);
+      z-index: 10;
     }
 
-    .yes-btn:hover {
-      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
-    }
-
-    /* Envelope & Typewriter Letter */
+    /* Envelope & Letter */
     .envelope-wrapper {
       margin-top: 30px;
       display: flex;
@@ -630,7 +633,6 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.5);
     }
 
-    /* ปรับแต่งกรอบจดหมายให้จัดกลาง กว้างขึ้น ไม่อึดอัด */
     .letter-card {
       display: none;
       background: #fdfbf7;
@@ -666,33 +668,19 @@
       text-align: center;
     }
 
-    /* แก้ปัญหาเว้นบรรทัดและการจัดกลาง */
     .typewriter-text {
       white-space: pre-wrap;
       word-break: break-word;
       font-family: 'Prompt', sans-serif;
       text-align: center;
     }
-
-    /* Footer Credits */
-    .museum-footer {
-      text-align: center;
-      margin-top: 60px;
-      color: #666;
-      font-size: 12px;
-      letter-spacing: 1px;
-    }
   </style>
 </head>
 <body>
 
-  <!-- Background Music Audio -->
   <audio id="bgm-audio" loop src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3"></audio>
-
-  <!-- Canvas for Starlight / Heart Particles -->
   <canvas id="stars-canvas"></canvas>
 
-  <!-- Floating Controls -->
   <button class="bgm-btn" id="bgm-toggle" onclick="toggleMusic()" title="เปิด/ปิดเพลง">
     <i class="fa-solid fa-music"></i>
   </button>
@@ -702,7 +690,7 @@
     <span id="theme-btn-text">โหมดโรแมนติก</span>
   </button>
 
-  <!-- ================= 1. TICKET SCREEN ================= -->
+  <!-- Ticket Screen -->
   <div id="ticket-screen">
     <div class="ticket-container" onclick="openPasscodeModal()">
       <div class="ticket">
@@ -720,7 +708,7 @@
     <div class="tap-hint">แตะที่ตั๋วเพื่อเข้าชมพิพิธภัณฑ์ความรักของเรา ♡</div>
   </div>
 
-  <!-- ================= 2. PASSCODE MODAL ================= -->
+  <!-- Passcode Modal -->
   <div class="modal-overlay" id="passcode-modal">
     <div class="keypad-container">
       <div class="keypad-title">ใส่รหัสผ่าน 4 หลัก</div>
@@ -751,10 +739,8 @@
     </div>
   </div>
 
-  <!-- ================= 3. MUSEUM MAIN CONTENT ================= -->
+  <!-- Main Museum -->
   <div id="museum-screen">
-    
-    <!-- Header Arch Door -->
     <div class="museum-header">
       <div class="arch-door">
         <div class="museum-title">MUSEUM OF US</div>
@@ -765,7 +751,7 @@
       </div>
     </div>
 
-    <!-- Live Timer Counter -->
+    <!-- Live Counter -->
     <div class="counter-card">
       <div class="counter-title"><i class="fa-regular fa-clock"></i> ระยะเวลาที่เราอยู่ด้วย</div>
       <div class="timer-grid">
@@ -788,28 +774,24 @@
       </div>
     </div>
 
-    <!-- Section 1: Photo Gallery -->
+    <!-- Photo Gallery -->
     <div class="section-label">MEMORIES GALLERY</div>
     <div class="polaroid-container">
-      
       <div class="polaroid-card">
         <img class="polaroid-img" src="memory1.jpg" alt="Memory 1">
         <div class="polaroid-caption">"ไปถ่าย PhotoBooth ด้วยกันฟินๆ"</div>
       </div>
-
       <div class="polaroid-card">
         <img class="polaroid-img" src="memory2.jpg" alt="Memory 2">
         <div class="polaroid-caption">"ดูหนังสไปร์เดอร์แมวด้วยกัน"</div>
       </div>
-
       <div class="polaroid-card">
         <img class="polaroid-img" src="memory3.jpg" alt="Memory 3">
         <div class="polaroid-caption">"เล่นเกมส์ด้วยกันสะด้วยยยย"</div>
       </div>
-
     </div>
 
-    <!-- Section 2: Interactive Scratch Card -->
+    <!-- Scratch Coupon -->
     <div class="section-label">SECRET COUPON</div>
     <div class="scratch-card-wrapper">
       <div style="font-size: 14px; color: var(--accent-gold);"><i class="fa-solid fa-ticket"></i> คูปองพิเศษสำหรับเธอ</div>
@@ -824,7 +806,7 @@
       </div>
     </div>
 
-    <!-- Section 3: Runaway YES Button Challenge -->
+    <!-- Runaway Button -->
     <div class="section-label">ONE QUESTION</div>
     <div class="interactive-question">
       <div class="question-title">
@@ -832,11 +814,11 @@
         <strong>"ยังรักพี่อยู่มั้ย แล้วรักมากแค่ไหน"</strong>
       </div>
       <div class="btn-group" id="btn-group-area">
-        <button class="yes-btn" id="runaway-yes-btn" onmouseover="flyAway()" onclick="answerYes()">รักมากที่สุดเลย</button>
+        <button class="yes-btn" id="runaway-yes-btn" onclick="answerYes()">รักมากที่สุดเลย</button>
       </div>
     </div>
 
-    <!-- Section 4: Envelope & Love Letter -->
+    <!-- Love Letter -->
     <div class="section-label">SPECIAL LETTER</div>
     <div class="envelope-wrapper">
       <div class="envelope" id="envelope-btn" onclick="openLetter()">
@@ -850,15 +832,10 @@
         <div class="typewriter-text" id="typewriter-target"></div>
       </div>
     </div>
-
   </div>
 
-  <!-- JavaScript Logic -->
   <script>
-    /* ================= SETUP CONFIGURATION ================= */
-    const CORRECT_PIN = "2307"; // รหัสผ่าน 4 หลัก
-    
-    // ตั้งค่าวันคบกัน: ปี ค.ศ. 2026, เดือน index 6 (คือ กรกฎาคม), วันที่ 23
+    const CORRECT_PIN = "2307"; 
     const START_DATE = new Date(2026, 6, 23, 0, 0, 0); 
 
     const LETTER_TEXT = `สุขสันต์วันครบรอบ 1 เดือนนะค้าบบ นะนุ่น
@@ -867,7 +844,6 @@
 
 อาจจะเป็นเวลา 1 เดือนที่ไม่ได้ยาวนานมาก แต่มันเป็นเริ่มต้นที่งดงามมากๆ พี่จะคอยอยู่ข้างๆ เป็นกำลังใจ และค่อยดูแลเอาใจใส่เหมือนเดิมในทุกๆ วันน้าา`;
 
-    /* ================= Audio & Theme Switcher ================= */
     let isPlayingAudio = false;
     const bgmAudio = document.getElementById('bgm-audio');
     const bgmBtn = document.getElementById('bgm-toggle');
@@ -893,7 +869,6 @@
       }
     }
 
-    /* ================= Passcode Logic ================= */
     let currentInput = "";
 
     function openPasscodeModal() {
@@ -935,37 +910,26 @@
 
     function checkPasscode() {
       if (currentInput === CORRECT_PIN) {
-        // Confetti Fireworks
-        confetti({
-          particleCount: 120,
-          spread: 80,
-          origin: { y: 0.6 }
-        });
-
-        // Try playing music automatically
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
         bgmAudio.play().then(() => {
           isPlayingAudio = true;
           bgmBtn.classList.add('playing');
         }).catch(() => {});
 
-        // Hide screens & unlock
         document.getElementById('passcode-modal').classList.remove('active');
         document.getElementById('ticket-screen').style.display = 'none';
-
         const museum = document.getElementById('museum-screen');
         museum.classList.add('active');
 
-        // Init Canvas & Timer
         initScratchCard();
         startTimer();
-
+        initRunawayButton(); // เรียกใช้งานระบบปุ่มหนีขั้นสูง
       } else {
         document.getElementById('error-msg').innerText = "รหัสผ่านไม่ถูกต้อง ลองอีกทีนะ!";
         setTimeout(clearPasscode, 800);
       }
     }
 
-    /* ================= Live Love Counter ================= */
     function startTimer() {
       function update() {
         const now = new Date();
@@ -985,18 +949,15 @@
       setInterval(update, 1000);
     }
 
-    /* ================= Interactive Scratch Card ================= */
     function initScratchCard() {
       const canvas = document.getElementById('scratch-canvas');
       const ctx = canvas.getContext('2d');
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
 
-      // Fill Gold Scratch Layer
       ctx.fillStyle = '#d4af37';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Add text on scratch layer
       ctx.fillStyle = '#5a1827';
       ctx.font = 'bold 14px Prompt';
       ctx.textAlign = 'center';
@@ -1006,13 +967,16 @@
 
       function scratch(e) {
         if (!isDrawing) return;
+        e.preventDefault();
         const rect = canvas.getBoundingClientRect();
-        const x = (e.clientX || e.touches[0].clientX) - rect.left;
-        const y = (e.clientY || e.touches[0].clientY) - rect.top;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
 
         ctx.globalCompositeOperation = 'destination-out';
         ctx.beginPath();
-        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -1020,32 +984,43 @@
       canvas.addEventListener('mouseup', () => isDrawing = false);
       canvas.addEventListener('mousemove', scratch);
 
-      canvas.addEventListener('touchstart', () => isDrawing = true);
+      canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); });
       canvas.addEventListener('touchend', () => isDrawing = false);
       canvas.addEventListener('touchmove', scratch);
     }
 
-    /* ================= Runaway YES Button ================= */
-    function flyAway() {
+    /* ================= ระบบปุ่มหนีไวพิเศษ (แก้ปัญหา iPad จิ้มติด) ================= */
+    function initRunawayButton() {
       const btn = document.getElementById('runaway-yes-btn');
+      
+      function moveButton(e) {
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        
+        const rect = btn.getBoundingClientRect();
+        const btnCenterX = rect.left + rect.width / 2;
+        const btnCenterY = rect.top + rect.height / 2;
 
-      // สุ่มตำแหน่งหลบหลีกในระยะที่ไม่ไกลจนเกินไป
-      const randomX = (Math.random() - 0.5) * 220;
-      const randomY = (Math.random() - 0.5) * 80;
+        const distance = Math.hypot(clientX - btnCenterX, clientY - btnCenterY);
 
-      btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        // ระยะตรวจจับ 120px ถ้านิ้วเข้าใกล้ปุ่มจะวาร์ปหนีทันที
+        if (distance < 120) {
+          const areaX = (Math.random() - 0.5) * (window.innerWidth > 400 ? 300 : 200);
+          const areaY = (Math.random() - 0.5) * 120;
+          btn.style.transform = `translate(${areaX}px, ${areaY}px)`;
+        }
+      }
+
+      window.addEventListener('mousemove', moveButton);
+      window.addEventListener('touchmove', moveButton, { passive: true });
+      window.addEventListener('touchstart', moveButton, { passive: true });
     }
 
     function answerYes() {
-      confetti({
-        particleCount: 150,
-        spread: 100,
-        origin: { y: 0.7 }
-      });
+      confetti({ particleCount: 150, spread: 100, origin: { y: 0.7 } });
       alert('น่ารักที่สุดเลย! รักเธอเหมือนกันครับ ❤️🥰');
     }
 
-    /* ================= Typewriter Letter ================= */
     let letterOpened = false;
     function openLetter() {
       if (letterOpened) return;
@@ -1062,7 +1037,6 @@
 
       function type() {
         if (index < LETTER_TEXT.length) {
-          // ใช้ textContent เพื่อรักษาการขึ้นบรรทัดใหม่
           target.textContent += LETTER_TEXT.charAt(index);
           index++;
           setTimeout(type, 35);
@@ -1071,7 +1045,7 @@
       type();
     }
 
-    /* ================= Background Stars Canvas ================= */
+    /* Stars Animation */
     const starsCanvas = document.getElementById('stars-canvas');
     const sCtx = starsCanvas.getContext('2d');
     let stars = [];
